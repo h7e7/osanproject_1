@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오산시 중앙 중립차로(NML) 도입 제안</title>
+<style>
+  :root{
+    --navy:#0d2137; --navy2:#16324f; --ink:#1a2733; --muted:#5b6b7c;
+    --line:#dfe6ed; --bg:#f4f7fa; --card:#ffffff;
+    --up:#1e6fd9;      /* 상행 */
+    --down:#0e9e6e;    /* 하행 */
+    --neutral:#f0b429; /* 중립 */
+    --closed:#8a97a4;  /* 폐쇄 */
+    --danger:#d64545; --warn:#e8892b;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;
+    line-height:1.7; font-size:16px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px 100px}
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    background:linear-gradient(150deg,var(--navy) 0%,var(--navy2) 60%,#1f4a72 100%);
+    color:#fff;padding:64px 24px 56px;
+  }
+  .hero-inner{max-width:1080px;margin:0 auto}
+  .kicker{font-size:13px;letter-spacing:.22em;color:#8fc4ff;font-weight:700;margin-bottom:16px}
+  h1{font-size:40px;line-height:1.25;margin:0 0 18px;font-weight:800;letter-spacing:-.02em}
+  h1 small{display:block;font-size:19px;font-weight:500;color:#b9d4f0;margin-top:12px;letter-spacing:0}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+  .chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
+    padding:7px 14px;border-radius:999px;font-size:13px}
+
+  /* ---------- LAYOUT ---------- */
+  section{margin-top:56px}
+  .sec-num{font-size:12px;font-weight:800;letter-spacing:.18em;color:#1e6fd9}
+  h2{font-size:27px;margin:6px 0 8px;letter-spacing:-.015em;font-weight:800}
+  .lede{color:var(--muted);margin:0 0 24px;font-size:15.5px}
+  h3{font-size:18px;margin:28px 0 10px;font-weight:700}
+  p{margin:0 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:820px){.grid2,.grid3,.grid4{grid-template-columns:1fr}h1{font-size:30px}}
+
+  /* ---------- STAT ---------- */
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .stat .v{font-size:28px;font-weight:800;color:var(--navy);letter-spacing:-.02em}
+  .stat .v span{font-size:15px;font-weight:600;color:var(--muted)}
+  .stat .l{font-size:13px;color:var(--muted);margin-top:4px}
+  .stat .s{font-size:11px;color:#9aa8b5;margin-top:8px}
+
+  /* ---------- SIMULATOR ---------- */
+  .sim{background:var(--navy);border-radius:16px;padding:28px;color:#fff}
+  .sim-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+  .clock{font-size:38px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .mode-tag{padding:6px 14px;border-radius:8px;font-size:13px;font-weight:700}
+  .mode-desc{font-size:14px;color:#a9c3dc;max-width:460px}
+  input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:3px;
+    background:rgba(255,255,255,.2);outline:none;margin:22px 0 6px}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;
+    border-radius:50%;background:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+  .tickrow{display:flex;justify-content:space-between;font-size:11px;color:#7f9bb5}
+  .roadbox{background:#081726;border-radius:12px;padding:22px 18px;margin:18px 0 6px}
+  .lane{height:46px;border-radius:6px;margin:5px 0;display:flex;align-items:center;
+    justify-content:space-between;padding:0 16px;font-size:13px;font-weight:700;color:#fff;
+    transition:background .45s ease, opacity .45s ease, transform .45s ease;position:relative;overflow:hidden}
+  .lane .dir{font-size:17px}
+  .lane.up{background:var(--up)}
+  .lane.down{background:var(--down)}
+  .lane.neutral{background:var(--neutral);color:#3d2a00}
+  .lane.closed{background:repeating-linear-gradient(45deg,#4a5764,#4a5764 10px,#3c4854 10px,#3c4854 20px);color:#d3dbe3}
+  .lane.emg{background:repeating-linear-gradient(45deg,#d64545,#d64545 12px,#b83636 12px,#b83636 24px)}
+  .median{height:9px;background:#c8ced6;border-radius:3px;margin:5px 0;
+    background:repeating-linear-gradient(90deg,#e9edf1 0 22px,transparent 22px 40px)}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:#a9c3dc;margin-top:14px}
+  .legend i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+  .capnote{font-size:13px;color:#c9dcee;background:rgba(255,255,255,.07);
+    border-left:3px solid #f0b429;padding:10px 14px;border-radius:0 8px 8px 0;margin-top:14px}
+
+  /* ---------- TABLE ---------- */
+  table{width:100%;border-collapse:collapse;font-size:14.5px;background:#fff;
+    border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th{background:#eef3f8;text-align:left;padding:12px 14px;font-weight:700;font-size:13px;color:var(--navy2)}
+  td{padding:12px 14px;border-top:1px solid var(--line);vertical-align:top}
+  tr td:first-child{font-weight:600}
+  .tag{display:inline-block;padding:2px 9px;border-radius:6px;font-size:11.5px;font-weight:700}
+  .t-bad{background:#fdecec;color:#b02b2b}
+  .t-good{background:#e6f6ef;color:#0a7a55}
+  .t-mid{background:#fff3e0;color:#a35c0e}
+
+  /* ---------- TIMELINE ---------- */
+  .tl{position:relative;padding-left:34px;margin-top:18px}
+  .tl::before{content:"";position:absolute;left:11px;top:8px;bottom:8px;width:2px;background:var(--line)}
+  .tl-item{position:relative;margin-bottom:20px}
+  .tl-item::before{content:"";position:absolute;left:-28px;top:6px;width:12px;height:12px;
+    border-radius:50%;background:#fff;border:3px solid var(--up)}
+  .tl-item.warnpt::before{border-color:var(--neutral)}
+  .tl-item.dangerpt::before{border-color:var(--danger)}
+  .tl-t{font-weight:800;font-size:14px;color:var(--navy)}
+  .tl-b{font-size:14.5px;color:#3c4c5c}
+
+  /* ---------- ACCORDION ---------- */
+  details{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+  summary{padding:16px 20px;cursor:pointer;font-weight:700;font-size:15.5px;list-style:none;
+    display:flex;justify-content:space-between;align-items:center;gap:12px}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"＋";color:var(--muted);font-weight:400;font-size:19px;flex-shrink:0}
+  details[open] summary::after{content:"−"}
+  details[open] summary{border-bottom:1px solid var(--line);background:#f8fafc}
+  .det-body{padding:18px 20px;font-size:15px}
+  .det-body .lbl{font-size:11.5px;font-weight:800;letter-spacing:.1em;color:var(--danger);margin-bottom:4px}
+  .det-body .lbl.ans{color:#0a7a55;margin-top:16px}
+
+  /* ---------- BAR CHART ---------- */
+  .bar-row{margin:16px 0}
+  .bar-lab{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+  .bar-lab b{font-variant-numeric:tabular-nums}
+  .bar-track{height:26px;background:#e8eef4;border-radius:6px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:6px;display:flex;align-items:center;
+    justify-content:flex-end;padding-right:10px;color:#fff;font-size:12px;font-weight:700}
+
+  /* ---------- ROADMAP ---------- */
+  .phase{border-left:4px solid var(--up);background:#fff;border-radius:0 12px 12px 0;
+    padding:18px 22px;margin-bottom:12px;border-top:1px solid var(--line);
+    border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .phase h4{margin:0 0 6px;font-size:16px}
+  .phase .per{font-size:12px;font-weight:800;color:var(--up);letter-spacing:.06em}
+  .phase ul{margin:8px 0 0;padding-left:18px;font-size:14.5px;color:#3c4c5c}
+  .phase li{margin-bottom:4px}
+
+  .callout{background:#fff8e6;border:1px solid #f2d99a;border-left:4px solid var(--neutral);
+    border-radius:0 12px 12px 0;padding:18px 22px;font-size:15px}
+  .callout.red{background:#fdf0f0;border-color:#f0c0c0;border-left-color:var(--danger)}
+  .callout b{color:var(--navy)}
+
+  footer{margin-top:70px;padding-top:26px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+  footer a{color:#2b6cb0;text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  footer ol{padding-left:20px;margin:10px 0}
+  footer li{margin-bottom:5px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="kicker">OSAN CITY · TRAFFIC POLICY PROPOSAL</div>
+    <h1>중앙 중립차로(NML) 도입 제안
+      <small>도로를 넓히지 않고 첨두 방향 용량을 늘리는 3-모드 가변차로 —<br>
+      기존 가변차로가 실패한 이유를 설계로 되돌려 놓는다</small></h1>
+    <div class="hero-meta">
+      <span class="chip">Neutral Median Lane</span>
+      <span class="chip">대상 · 경기도 오산시</span>
+      <span class="chip">제출 · 오산시청 교통과</span>
+      <span class="chip">작성 · 2026.08</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 0. 요약 ============ -->
+<section>
+  <div class="sec-num">SUMMARY</div>
+  <h2>한 장 요약</h2>
+  <p class="lede">기존 가변차로는 <b>정면충돌</b> 때문에 전국에서 사라졌습니다. 이 제안은 그 실패 원인 하나만을 겨냥해 설계를 바꾼 것입니다.</p>
+  <div class="card">
+    <p><b>핵심 아이디어 —</b> 왕복 5차로 도로의 <b>가운데 1개 차로</b>를 방향 고정이 아닌 <b>3-모드 차로</b>로 운영합니다.</p>
+    <div class="grid3" style="margin:18px 0 8px">
+      <div class="stat" style="border-left:4px solid var(--up)">
+        <div class="v">MODE A</div>
+        <div class="l"><b>북행 첨두 (07–09시)</b><br>중립차로를 북행에 배정 → 3:2</div>
+      </div>
+      <div class="stat" style="border-left:4px solid var(--neutral)">
+        <div class="v">MODE N</div>
+        <div class="l"><b>비첨두 (전 시간)</b><br>물리적 폐쇄 → 양방향 완충지대 + 긴급차량 전용통로</div>
+      </div>
+      <div class="stat" style="border-left:4px solid var(--down)">
+        <div class="v">MODE B</div>
+        <div class="l"><b>남행 첨두 (18–20시)</b><br>중립차로를 남행에 배정 → 2:3</div>
+      </div>
+    </div>
+    <p style="margin-top:16px">기존 가변차로와의 결정적 차이는 <b>MODE N</b>입니다. 종래 가변차로는 비첨두 시간에도 중앙차로를 양방향 통행에 열어두어 마주 오는 차량이 같은 차로를 공유했고, 이것이 전국 폐지의 직접 원인이 된 정면충돌을 만들었습니다. 본 제안은 첨두 시간 외 중앙차로를 <b>비워둔 완충지대</b>로 만들어 충돌 접촉면 자체를 없앱니다.</p>
+  </div>
+</section>
+
+<!-- ============ 1. 문제 ============ -->
+<section>
+  <div class="sec-num">01 · PROBLEM</div>
+  <h2>오산은 "도로를 더 놓을 수 없는" 도시다</h2>
+  <p class="lede">문제는 차가 많은 것이 아니라, 늘릴 공간이 없다는 데 있습니다.</p>
+
+  <div class="grid4">
+    <div class="stat"><div class="v">247,205<span>명</span></div><div class="l">오산시 인구 (2025.8)</div><div class="s">행안부 주민등록인구</div></div>
+    <div class="stat"><div class="v">8,884<span>억원</span></div><div class="l">2026년 오산시 예산</div><div class="s">일반회계 7,430억 · 긴축기조</div></div>
+    <div class="stat"><div class="v">121<span>억/km</span></div><div class="l">4차로 확장 공사비 참고치</div><div class="s">지방도 917호선 2.6km / 316억</div></div>
+    <div class="stat"><div class="v">2029.12</div><div class="l">경부선 철도횡단도로 준공 목표</div><div class="s">연장 1.54km · 세교2 광역교통대책</div></div>
+  </div>
+
+  <h3>구조적 제약 3가지</h3>
+  <table>
+    <tr><th style="width:26%">제약</th><th>내용</th><th style="width:22%">함의</th></tr>
+    <tr>
+      <td>① 지형적 협착</td>
+      <td>오산 구도심은 <b>경부고속도로와 경부선 철도 사이</b>에 끼어 있어 우회도로를 낼 여지가 거의 없습니다. 높은 인구밀도까지 겹쳐 신설 노선의 선형 자체가 나오지 않습니다.</td>
+      <td><span class="tag t-bad">신설 곤란</span></td>
+    </tr>
+    <tr>
+      <td>② 통과교통 부담</td>
+      <td>누읍공단·가장산단 물류 화물차와 서울·수원·안양·평택·용인·분당행 광역버스가 <b>구도심 도로를 그대로 통과</b>합니다. 지역 내부 수요가 아닌 통과 수요가 상당 비중입니다.</td>
+      <td><span class="tag t-bad">수요 억제 한계</span></td>
+    </tr>
+    <tr>
+      <td>③ 오산IC 병목</td>
+      <td>동부대로·경기대로가 만나는 오산IC는 첨두시 병목이 <b>경부고속도로 본선 흐름까지 역류</b>시킵니다. 시는 단기대책으로 하이패스 차로 증설을, 중장기로 동부대로 연속화·확장을 추진 중입니다.</td>
+      <td><span class="tag t-mid">대책 진행 중</span></td>
+    </tr>
+  </table>
+
+  <div class="callout" style="margin-top:20px">
+    <b>따라서 정책 공백은 명확합니다.</b> 시가 추진 중인 대책(철도횡단도로 2029년, 지곶동~세교 연결도로 2027년 말, 양산동~국도1호선 2026년 말)은 모두 <b>신설·확장형</b>이며 준공까지 수 년이 걸립니다. 그 사이의 <b>공백기를, 기존 도로 폭 안에서 메울 수단</b>이 없습니다. 중앙 중립차로는 이 공백을 겨냥합니다.
+  </div>
+</section>
+
+<!-- ============ 2. 왜 실패했나 ============ -->
+<section>
+  <div class="sec-num">02 · WHY IT FAILED BEFORE</div>
+  <h2>가변차로는 왜 전국에서 사라졌는가</h2>
+  <p class="lede">이 제안을 심사할 때 가장 먼저 나올 반론입니다. 먼저 정면으로 다룹니다.</p>
+
+  <div class="grid2">
+    <div class="card" style="border-top:4px solid var(--danger)">
+      <h3 style="margin-top:0">부산 가락대로 (2021년 폐지)</h3>
+      <p>왕복 9차로에서 운영되던 가변차로제가 <b>시행 4년간 발생한 교통사고 90건 중 가변차로에 기인한 정면충돌 12건, 사망 7명</b>을 낸 뒤 폐지되었습니다. 부산시는 임시 중앙분리시설을 설치해 왕복 8차로로 조정했습니다.</p>
+      <p style="margin:0"><span class="tag t-bad">폐지 사유 · 정면충돌 사망</span></p>
+    </div>
+    <div class="card" style="border-top:4px solid var(--danger)">
+      <h3 style="margin-top:0">서울 소공로 (2026년 6월 폐지)</h3>
+      <p>한때 <b>16개 노선 19.74km</b>에 이르던 서울의 가변차로는 계속 축소돼 소공로 0.25km 한 구간만 남았고, 2026년 6월 <b>45년 만에</b> 마지막 구간마저 철거되었습니다. 폐지 사유 중 하나는 가변차로 운영 탓에 <b>차로 폭이 2.8m로 법정 최소 3.0m에 미달</b>했다는 점이었습니다.</p>
+      <p style="margin:0"><span class="tag t-bad">폐지 사유 · 차로폭·보행안전</span></p>
+    </div>
+  </div>
+
+  <h3>실패 원인을 분해하면 4가지다</h3>
+  <table>
+    <tr><th style="width:20%">실패 요인</th><th style="width:40%">종래 가변차로</th><th style="width:40%">본 제안(NML)의 대응</th></tr>
+    <tr>
+      <td>정면충돌</td>
+      <td>비첨두에도 중앙차로를 양방향에 개방 → 마주 오는 차량이 같은 차로를 공유</td>
+      <td><b>MODE N에서 완전 폐쇄.</b> 어느 시점에도 중앙차로에 마주 보는 두 흐름이 동시에 존재하지 않음</td>
+    </tr>
+    <tr>
+      <td>2차 사고</td>
+      <td>가변차로 운영 중 고장·사고 발생 시 대피 공간이 없어 연쇄 사고</td>
+      <td>비첨두 <b>완충지대가 곧 대피공간</b>. 첨두시에도 반대편 중립 경계가 잔여 여유폭 역할</td>
+    </tr>
+    <tr>
+      <td>차로폭 미달</td>
+      <td>기존 폭을 쪼개 차로 수를 억지로 늘려 3.0m 미달 사례 발생</td>
+      <td><b>적용 전제조건으로 못 박음</b> — 전 차로 3.0m 이상 확보 불가 구간은 후보에서 제외</td>
+    </tr>
+    <tr>
+      <td>운전자 혼란</td>
+      <td>도로 위 표지만으로 고지 → 초행·외지 운전자가 인지 실패</td>
+      <td>LED 신호기 + VMS + <b>내비게이션 API 연동</b>으로 차량 안에서 사전 경고</td>
+    </tr>
+  </table>
+
+  <div class="callout red" style="margin-top:20px">
+    <b>솔직한 전제.</b> 국내 정책 추세는 명백히 가변차로 <b>폐지</b> 방향입니다. 따라서 본 제안은 "가변차로를 부활시키자"가 아니라, <b>"폐지 사유였던 정면충돌을 구조적으로 제거한 다른 운영 모델을 시범 검증하자"</b>로 읽혀야 합니다. 검증 없이 전면 도입을 주장하지 않습니다.
+  </div>
+</section>
+
+<!-- ============ 3. 시뮬레이터 ============ -->
+<section>
+  <div class="sec-num">03 · CONCEPT</div>
+  <h2>어떻게 작동하는가</h2>
+  <p class="lede">슬라이더를 움직여 시간대별 차로 운영을 확인하세요. (왕복 5차로 · 편도 2차로 + 중립 1차로 기준)</p>
+
+  <div class="sim">
+    <div class="sim-head">
+      <div>
+        <div class="clock" id="clock">08:00</div>
+        <div class="mode-desc" id="modeDesc">북행 첨두 — 중립차로를 북행(서울·수원 방면)에 배정</div>
+      </div>
+      <div class="mode-tag" id="modeTag" style="background:var(--up)">MODE A · 북행 3차로</div>
+    </div>
+
+    <input type="range" id="slider" min="0" max="23" value="8" step="1">
+    <div class="tickrow"><span>00시</span><span>06시</span><span>12시</span><span>18시</span><span>23시</span></div>
+
+    <div class="roadbox">
+      <div class="lane down" id="L1"><span>1차로</span><span class="dir">↓ 남행</span></div>
+      <div class="lane down" id="L2"><span>2차로</span><span class="dir">↓ 남행</span></div>
+      <div class="median"></div>
+      <div class="lane neutral" id="L3"><span id="L3lab">중립차로 (NML)</span><span class="dir" id="L3dir">↑ 북행 배정</span></div>
+      <div class="median"></div>
+      <div class="lane up" id="L4"><span>4차로</span><span class="dir">↑ 북행</span></div>
+      <div class="lane up" id="L5"><span>5차로</span><span class="dir">↑ 북행</span></div>
+    </div>
+
+    <div class="legend">
+      <span><i style="background:var(--up)"></i>북행</span>
+      <span><i style="background:var(--down)"></i>남행</span>
+      <span><i style="background:var(--neutral)"></i>중립차로 가동</span>
+      <span><i style="background:#4a5764"></i>폐쇄(완충지대)</span>
+      <span><i style="background:var(--danger)"></i>긴급차량 전용</span>
+    </div>
+
+    <div class="capnote" id="capnote">첨두 방향 차로 수 2 → 3차로. 해당 방향 차로 기준 용량 +50%</div>
+  </div>
+
+  <div class="grid3" style="margin-top:16px">
+    <div class="card">
+      <h3 style="margin-top:0">MODE A · 오전 첨두</h3>
+      <p style="font-size:14.5px;margin:0">07:00–09:00. 북행(서울·수원 방면) 통근 수요 집중 구간에 중립차로를 배정. 남행은 2차로 유지.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">MODE N · 비첨두</h3>
+      <p style="font-size:14.5px;margin:0">그 외 전 시간. 물리적 차단으로 <b>완충지대</b> 겸 <b>긴급차량 전용통로</b>. 일반차량 진입 시 단속.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">MODE B · 오후 첨두</h3>
+      <p style="font-size:14.5px;margin:0">18:00–20:00. 남행 퇴근 수요에 중립차로 배정. 북행은 2차로 유지.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. 안전 전환 프로토콜 ============ -->
+<section>
+  <div class="sec-num">04 · SAFETY</div>
+  <h2>전환 프로토콜 — 안전 설계의 핵심</h2>
+  <p class="lede">차로를 바꾸는 순간이 가장 위험합니다. 그래서 전환은 "시각이 되면 바뀌는" 것이 아니라 <b>차로가 비었음이 확인되어야</b> 바뀝니다.</p>
+
+  <div class="card">
+    <div class="tl">
+      <div class="tl-item">
+        <div class="tl-t">T − 10분</div>
+        <div class="tl-b"><b>사전 예고 개시.</b> LED 차로제어시그널(LCS) 황색 점멸, 도로전광표지(VMS) 문안 송출, 내비게이션 API로 해당 링크 진입 예정 차량에 음성 안내 푸시. 운전자가 일반차로로 미리 우회할 시간을 확보.</div>
+      </div>
+      <div class="tl-item warnpt">
+        <div class="tl-t">T − 5분</div>
+        <div class="tl-b"><b>신규 진입 차단.</b> 상류부 진입점의 LCS를 적색(X)으로 전환해 중립차로로의 <b>신규 유입만</b> 막습니다. 이미 차로 안에 있는 차량은 계속 흘러나가도록 둡니다 — 여기서 강제로 끊으면 급차로변경이 발생해 오히려 사고를 만듭니다.</div>
+      </div>
+      <div class="tl-item warnpt">
+        <div class="tl-t">T − 5분 ~ T</div>
+        <div class="tl-b"><b>잔류차량 배출 확인.</b> 구간 CCTV 영상분석 + 레이더 검지기로 잔류 차량 수를 실시간 계수. 잔류 = 0 이 <b>연속 30초</b> 유지될 때만 다음 단계로 진행. 확인되지 않으면 전환을 자동 지연하고 관제센터에 알람.</div>
+      </div>
+      <div class="tl-item dangerpt">
+        <div class="tl-t">T (전환)</div>
+        <div class="tl-b"><b>물리적 차단 및 방향 재지정.</b> 차단(볼라드·이동식 분리시설) 후 반대 방향 LCS를 녹색(↓)으로 개방. 개방은 <b>차단 완료 신호를 받은 뒤에만</b> 이뤄지는 인터록 구조.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-t">T + 상시</div>
+        <div class="tl-b"><b>이상 감지 시 자동 복귀.</b> 차로 내 정지차량·역주행·보행자 검지 시 즉시 전 구간 적색 전환 + 관제·경찰 동시 통보. 실패 시 안전측으로 떨어지는 <b>fail-safe</b> 기본값은 "중립차로 폐쇄".</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>3단계 단속 체계 (MODE N 무단진입)</h3>
+  <table>
+    <tr><th style="width:16%">단계</th><th style="width:34%">조치</th><th>설계 취지</th></tr>
+    <tr><td>1차 · 경고</td><td>구간 스피커 음성 경고 + 전광판 차량번호 표출</td><td>대부분은 고의가 아닌 인지 실패. 즉시 빠져나갈 기회를 먼저 제공</td></tr>
+    <tr><td>2차 · 과태료</td><td>무인단속장비 촬영 → 지정차로 위반 등 과태료 부과</td><td>반복·고의 진입에 대한 실효적 억제</td></tr>
+    <tr><td>3차 · 경찰 연동</td><td>불응·역주행·긴급차량 진로방해 시 경찰 즉시 통보</td><td>중대 위험행위는 행정처분 범위를 넘어섬</td></tr>
+  </table>
+  <p style="font-size:13.5px;color:var(--muted);margin-top:10px">
+    ※ 단속 근거는 도로교통법 제14조(차로의 설치 등)에 따른 차로 지정 및 통행방법 규정을 전제로 하며, <b>실제 부과 조문·금액은 시·도경찰청 협의 후 확정</b>해야 합니다. 본 제안서에서 특정 조문을 단정하지 않습니다.
+  </p>
+</section>
+
+<!-- ============ 5. 교차로 ============ -->
+<section>
+  <div class="sec-num">05 · INTERSECTION</div>
+  <h2>교차로에서 성패가 갈린다</h2>
+  <p class="lede">가변차로가 구간(link) 용량을 늘려도 교차로(node)가 못 받아내면 정체는 그대로 옮겨갈 뿐입니다. 이것이 이 제안의 <b>가장 큰 기술적 난제</b>입니다.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">문제</h3>
+      <p style="font-size:14.5px">중립차로가 <b>중앙에</b> 있으므로 첨두 방향에서는 이 차로가 사실상 <b>최내측 차로</b>가 됩니다. 최내측 차로는 통상 좌회전 대기열이 점유하는 위치입니다. 좌회전 차량이 여기 서 버리면 늘린 3번째 차로는 직진 용량으로 전혀 기여하지 못합니다.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">대응 설계</h3>
+      <ul style="font-size:14.5px;padding-left:18px;margin:0">
+        <li><b>직·좌 동시신호</b>로 좌회전 차량의 대기 시간 자체를 줄여 대기열이 뒤로 길어지지 않게 함</li>
+        <li>좌회전 수요가 큰 교차로는 <b>P턴·U턴 유도</b>로 좌회전 자체를 교차로 밖으로 배출</li>
+        <li>중립차로 <b>말단 100~150m는 직진 전용</b>으로 노면표시·표지 고정, 좌회전 진입 금지</li>
+        <li>첨두 모드 연동 <b>신호 시간계획 이원화</b> — MODE A/B 각각의 현시 스플릿을 별도 운영</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:18px">
+    <b>따라서 적용 구간은 "교차로 간격이 충분히 긴 구간"으로 한정해야 합니다.</b> 신호교차로가 촘촘한 구간에서는 이 제안이 효과를 내지 못합니다. 이는 한계가 아니라 <b>적용 기준</b>으로 명시해야 할 사항입니다.
+  </div>
+</section>
+
+<!-- ============ 6. 긴급차량 ============ -->
+<section>
+  <div class="sec-num">06 · EMERGENCY</div>
+  <h2>비운영 시간의 부가가치 — 긴급차량 전용통로</h2>
+  <p class="lede">비첨두에 차로 하나를 비워두는 것은 낭비처럼 보입니다. 그 시간을 골든타임 자산으로 전환합니다.</p>
+
+  <div class="grid3">
+    <div class="stat"><div class="v">69.3<span>%</span></div><div class="l">2025년 화재현장 7분 내 도착률</div><div class="s">2020년 65.7% → 5년간 완만한 상승</div></div>
+    <div class="stat"><div class="v">61.3<span>% ↓</span></div><div class="l">긴급차량 우선신호 도입 시 출동시간 단축</div><div class="s">경기도 3년 실증: 13분12초 → 5분5초</div></div>
+    <div class="stat"><div class="v">31<span>개 시·군</span></div><div class="l">2026년 경기도 광역 우선신호 도입 예정</div><div class="s">오산시 포함 도 전역 확대 기반 존재</div></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3 style="margin-top:0">설계 연계</h3>
+    <p>경기도는 이미 <b>광역 긴급차량 우선신호시스템</b>을 구축 중이며, 2026년까지 31개 시·군으로 확대할 계획입니다. 중앙 중립차로는 이 시스템과 결합될 때 효과가 배가됩니다.</p>
+    <ul style="font-size:15px;padding-left:18px">
+      <li><b>신호</b>는 우선신호가 해결 — 교차로에서 멈추지 않음</li>
+      <li><b>물리적 공간</b>은 중립차로가 해결 — 교차로 사이 구간에서 정체 차량을 뚫고 나가야 하는 문제 제거</li>
+      <li>즉, <b>"막힘 없는 신호 + 비어 있는 차로"</b>가 동시에 성립하는 구간이 생깁니다</li>
+    </ul>
+    <p style="margin-bottom:0;font-size:14px;color:var(--muted)">※ 다만 <b>첨두 시간에는 중립차로가 일반 통행에 배정</b>되므로 이 편익은 비첨두 시간대에 한정됩니다. 첨두시 골든타임은 우선신호와 길터주기에 의존합니다 — 이 점을 과장하지 않는 것이 중요합니다.</p>
+  </div>
+</section>
+
+<!-- ============ 7. 후보 구간 ============ -->
+<section>
+  <div class="sec-num">07 · SITE SELECTION</div>
+  <h2>어디에 적용할 것인가 — 선정 기준</h2>
+  <p class="lede">구체적 노선 지정은 실측 교통량 조사 이후의 일입니다. 여기서는 <b>충족해야 할 조건</b>을 제시합니다.</p>
+
+  <table>
+    <tr><th style="width:22%">기준</th><th style="width:26%">임계값</th><th>근거</th></tr>
+    <tr><td>① 방향별 교통량 편중</td><td>첨두시 방향별 분포 <b>65:35 이상</b></td><td>편중이 작으면 한 방향에서 뺏는 손실이 다른 방향 이득을 상쇄</td></tr>
+    <tr><td>② 차로 수</td><td>왕복 <b>5차로 이상 홀수</b> 구성 가능</td><td>중립차로 1개를 빼도 양방향 각 2차로 이상 유지되어야 함</td></tr>
+    <tr><td>③ 차로 폭</td><td>전 차로 <b>3.0m 이상</b></td><td>도로교통법 시행규칙상 차로 최소 폭. 서울 소공로 폐지의 직접 사유</td></tr>
+    <tr><td>④ 교차로 간격</td><td>신호교차로 간 <b>400m 이상</b> 권장</td><td>교차로가 촘촘하면 늘린 용량이 대기열에 흡수됨(§05)</td></tr>
+    <tr><td>⑤ 중앙분리대 여건</td><td>고정 중앙분리대 <b>미설치 또는 개량 가능</b></td><td>기존 구조물 철거 비용이 크면 경제성 소멸</td></tr>
+    <tr><td>⑥ 보도 폭</td><td>차로 재배치 후 보도 폭 <b>유지 또는 개선</b></td><td>보행 환경 악화 시 사업 정당성 상실</td></tr>
+  </table>
+
+  <div class="callout" style="margin-top:18px">
+    <b>오산IC는 1순위 후보가 아닙니다.</b> 오산IC 병목은 <b>램프·요금소 처리용량</b> 문제로, 본선 차로를 늘려도 해소되지 않습니다(하이패스 차로 증설이 시의 단기대책인 이유). 중립차로는 IC <b>접근로 구간</b>에서 대기행렬 저장용량을 늘리는 보조 수단으로 검토하는 것이 타당합니다.
+  </div>
+</section>
+
+<!-- ============ 8. 비용 ============ -->
+<section>
+  <div class="sec-num">08 · COST</div>
+  <h2>비용 비교</h2>
+  <p class="lede">아래 수치는 <b>공개된 유사사업 단가에 기반한 개략 추정</b>입니다. 확정 사업비가 아니며, 실시설계 단계에서 재산정되어야 합니다.</p>
+
+  <div class="card">
+    <div class="bar-row">
+      <div class="bar-lab"><span>도로 확장 (왕복 4차로화) · 참고 실적단가</span><b>약 100~121억원 / km</b></div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--danger)">신설·확장</div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-lab"><span>중앙 중립차로 (LCS·VMS·검지기·차단시설·노면정비) · 개략추정</span><b>약 15~30억원 / km</b></div>
+      <div class="bar-track"><div class="bar-fill" style="width:22%;background:var(--up)">NML</div></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-lab"><span>이동식 방호벽(Road Zipper) 병행 시 · 장비 단가 참고</span><b>장비 1대 약 100만 USD</b></div>
+      <div class="bar-track"><div class="bar-fill" style="width:55%;background:var(--warn)">고급 대안</div></div>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted);margin:18px 0 0">
+      확장 단가는 울진군 지방도 917호선(2.6km / 316억원) 등 공개 사업 기준이며 도시부·토지보상 조건에 따라 크게 달라집니다.
+      Road Zipper는 콘크리트 방호벽을 실주행 중 이동시키는 장비로 <b>1마일 구간을 10분 내 최대 2개 차로만큼 이동</b>시킬 수 있으며,
+      정면충돌을 물리적으로 차단하는 가장 확실한 방식이지만 <b>도입·유지비가 국내 중소도시 단일노선 규모에는 과다</b>합니다. 본 제안은 <b>차단시설 + 검지기 기반</b>을 기본안으로 합니다.
+    </p>
+  </div>
+
+  <div class="callout" style="margin-top:18px">
+    <b>비교의 초점은 절대금액이 아니라 시간입니다.</b> 확장 사업은 보상·설계·공사에 통상 수 년이 걸립니다. 중립차로는 <b>기존 도로 폭 내</b>에서 이뤄지므로 토지보상이 없고, 시범 구간 기준 <b>단년도 사업</b>으로 집행 가능합니다.
+  </div>
+</section>
+
+<!-- ============ 9. 리스크 ============ -->
+<section>
+  <div class="sec-num">09 · RISK</div>
+  <h2>예상되는 반론과 답변</h2>
+  <p class="lede">심사·검토 과정에서 실제로 제기될 질문들입니다. 각 항목을 눌러 확인하세요.</p>
+
+  <details>
+    <summary>① "서울·부산이 다 없앤 걸 왜 다시 하나?"</summary>
+    <div class="det-body">
+      <div class="lbl">반론</div>
+      <p>가변차로는 전국적으로 폐지 추세다. 서울은 45년 만에 마지막 구간을 철거했고, 부산은 사망사고 때문에 없앴다. 실패가 검증된 정책이다.</p>
+      <div class="lbl ans">답변</div>
+      <p>폐지 사유는 <b>"가변차로 개념"이 아니라 "양방향 공유 운영"</b>이었습니다. 부산 가락대로의 사망 7명은 전부 <b>정면충돌</b> 유형이었습니다. 본 제안은 어느 시점에도 중앙차로에 마주 보는 두 흐름을 동시에 두지 않으므로, 그 사고 유형이 <b>물리적으로 발생할 수 없습니다</b>. 다만 이는 설계상의 주장이며, <b>시범운영을 통한 실증 없이는 확정할 수 없다</b>는 점을 인정합니다.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>② "비첨두에 차로 하나를 비워두면 오히려 용량이 줄지 않나?"</summary>
+    <div class="det-body">
+      <div class="lbl">반론</div>
+      <p>왕복 5차로를 4차로로 쓰는 셈이다. 하루 대부분의 시간에 도로 용량을 20% 버리는 것 아닌가.</p>
+      <div class="lbl ans">답변</div>
+      <p>맞습니다. <b>이것은 트레이드오프이며 숨기지 않습니다.</b> 성립 조건은 하나입니다 — <b>비첨두 시간대의 잉여 용량이 실제로 남아돌아야 합니다.</b> 정체는 첨두 2~4시간에 집중되고 그 외 시간에는 서비스수준(LOS)에 여유가 있는 구간이라면, 남는 용량을 안전·긴급대응으로 전환하는 것은 합리적 교환입니다. 반대로 <b>종일 혼잡한 구간에서는 이 제안을 적용하면 안 됩니다.</b> §07의 선정 기준에 이 조건을 반드시 포함해야 합니다.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>③ "교차로에서 좌회전 차량이 막으면 무의미하지 않나?"</summary>
+    <div class="det-body">
+      <div class="lbl">반론</div>
+      <p>중앙차로는 좌회전 대기 위치다. 구간 용량을 늘려도 교차로에서 다시 막힌다.</p>
+      <div class="lbl ans">답변</div>
+      <p>가장 타당한 지적이며, 이 제안의 성패를 좌우합니다(§05). 대응은 세 가지입니다 — (1) 중립차로 말단 100~150m 직진 전용화, (2) 직·좌 동시신호로 좌회전 대기열 억제, (3) 좌회전 수요가 큰 교차로는 P턴·U턴으로 배출. 그럼에도 <b>좌회전 비율이 높은 교차로가 포함된 구간은 적용 대상에서 제외</b>하는 것이 맞습니다.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>④ "전환 시점에 차로에 차가 남아 있으면?"</summary>
+    <div class="det-body">
+      <div class="lbl">반론</div>
+      <p>시간 되면 무조건 바꾸는 시스템이면 잔류 차량이 역주행 흐름을 정면으로 만나게 된다.</p>
+      <div class="lbl ans">답변</div>
+      <p>본 제안의 전환은 <b>시각 기반이 아니라 검증 기반</b>입니다(§04). 잔류 차량 0이 연속 30초 확인되지 않으면 전환이 자동 지연되고, 반대 방향 개방은 차단 완료 신호를 받은 뒤에만 이뤄지는 <b>인터록</b> 구조입니다. 시스템 장애 시 기본값은 항상 <b>"중립차로 폐쇄"</b>(fail-safe)입니다.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>⑤ "초행·외지 운전자, 고령 운전자는 어떻게 인지하나?"</summary>
+    <div class="det-body">
+      <div class="lbl">반론</div>
+      <p>도로 위 표지는 지역 주민에게만 학습된다. 통과교통 비중이 큰 오산에서 이건 치명적이다.</p>
+      <div class="lbl ans">답변</div>
+      <p>오산의 통과교통 비중이 높다는 점은 <b>가장 무거운 리스크</b>입니다. 그래서 차량 <b>내부</b> 경고를 필수 요건으로 둡니다 — 카카오맵·네이버지도·티맵 등 내비게이션 사업자와 API 연동해 진입 예정 차량에 음성 안내를 송출합니다. 다만 <b>사업자 협조는 시의 통제 밖 변수</b>이므로, 협약 체결 전에는 도입을 진행하지 않는 것을 전제조건으로 명시해야 합니다.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>⑥ "예산이 긴축인데 새 사업을 벌일 수 있나?"</summary>
+    <div class="det-body">
+      <div class="lbl">반론</div>
+      <p>2026년 오산시 예산은 8,884억원 규모의 긴축기조다.</p>
+      <div class="lbl ans">답변</div>
+      <p>그렇기 때문에 <b>시범구간 1개소</b>로 한정한 소규모 실증을 제안합니다. 토지보상이 없어 확장 사업 대비 사업비 규모가 작고, 도로 폭 내 시설 설치이므로 <b>기존 ITS·스마트도시 사업 예산과 연계</b>할 여지가 있습니다. 또한 경기도 광역 긴급차량 우선신호 사업과 <b>연계 시 도비 매칭 가능성</b>을 검토할 수 있습니다.</p>
+    </div>
+  </details>
+</section>
+
+<!-- ============ 10. 로드맵 ============ -->
+<section>
+  <div class="sec-num">10 · ROADMAP</div>
+  <h2>단계별 추진 계획</h2>
+  <p class="lede">전면 도입을 주장하지 않습니다. 검증 결과가 나쁘면 중단하는 것이 계획의 일부입니다.</p>
+
+  <div class="phase">
+    <div class="per">PHASE 1 · 0~6개월</div>
+    <h4>타당성 검증</h4>
+    <ul>
+      <li>후보 구간 실측 교통량 조사 — 방향별·시간대별 분포, 좌회전 비율, 차로 폭 실측</li>
+      <li>§07 선정 기준 6개 항목 적합성 판정 → <b>적합 구간이 없으면 여기서 종료</b></li>
+      <li>시·도경찰청 사전 협의 (차로 지정·단속 근거)</li>
+      <li>미시 교통시뮬레이션(VISSIM 등)으로 전·후 지체시간 비교</li>
+    </ul>
+  </div>
+  <div class="phase" style="border-left-color:var(--neutral)">
+    <div class="per">PHASE 2 · 6~18개월</div>
+    <h4>시범 구간 설치 및 운영</h4>
+    <ul>
+      <li>시범구간 1개소(연장 1~2km) 선정, 실시설계</li>
+      <li>LCS·VMS·검지기·차단시설 설치, 관제센터 연동</li>
+      <li>내비게이션 사업자 API 연동 협약 <b>(선행 조건)</b></li>
+      <li>계도기간 3개월 운영 — 단속 유예, 위반 유형 데이터 수집</li>
+    </ul>
+  </div>
+  <div class="phase" style="border-left-color:var(--down)">
+    <div class="per">PHASE 3 · 18~30개월</div>
+    <h4>효과 평가 및 확대 여부 결정</h4>
+    <ul>
+      <li>KPI 기준 사전·사후 평가 (아래 지표)</li>
+      <li><b>안전 지표가 악화되면 즉시 원상복구</b> — 이 조항을 사업계획에 명문화</li>
+      <li>양호 시 2~3개소 확대, 경부선 철도횡단도로 준공(2029) 이후 재평가</li>
+    </ul>
+  </div>
+
+  <h3>성과지표 (KPI)</h3>
+  <table>
+    <tr><th style="width:24%">구분</th><th style="width:38%">지표</th><th>판정 기준</th></tr>
+    <tr><td><span class="tag t-bad">최우선</span> 안전</td><td>구간 내 사고 건수·심각도<br>(특히 정면충돌·차로변경 사고)</td><td><b>사전 대비 악화 시 즉시 중단</b>. 개선 여부와 무관하게 안전이 게이트</td></tr>
+    <tr><td>효율</td><td>첨두 방향 평균 통행속도 / 구간 통행시간</td><td>첨두 방향 통행시간 10% 이상 단축</td></tr>
+    <tr><td>형평</td><td>비첨두 방향 통행시간 변화</td><td>악화폭 5% 이내 (한 방향 희생으로 얻는 이득 아님을 확인)</td></tr>
+    <tr><td>긴급대응</td><td>구간 통과 긴급차량 소요시간</td><td>비첨두 시간대 통과시간 단축 확인</td></tr>
+    <tr><td>수용성</td><td>위반 진입 건수 추이 / 주민 설문</td><td>계도 후 위반 건수 지속 감소</td></tr>
+  </table>
+</section>
+
+<!-- ============ 11. 결론 ============ -->
+<section>
+  <div class="sec-num">11 · CLOSING</div>
+  <h2>결론</h2>
+  <div class="card">
+    <p>오산은 도로를 새로 놓을 공간이 없고, 추진 중인 확장 사업들은 2027~2029년에야 준공됩니다. 그 <b>공백기를 기존 도로 폭 안에서 메울 수단</b>이 필요합니다.</p>
+    <p>중앙 중립차로는 완전히 새로운 발상이 아닙니다. 가변차로는 이미 있었고, 실패했습니다. <b>이 제안의 유일한 기여는 실패 원인을 한 가지로 특정하고 — 양방향 공유로 인한 정면충돌 — 그 하나를 설계에서 제거한 것</b>입니다. 비첨두 시간의 완충지대는 그 제거의 결과물이고, 긴급차량 통로는 그 부산물입니다.</p>
+    <p style="margin-bottom:0">따라서 요청 사항은 <b>도입 결정이 아니라 PHASE 1 타당성 검증의 착수</b>입니다. 실측 결과 §07의 조건을 만족하는 구간이 오산에 존재하지 않는다면, 이 제안은 그 지점에서 철회되어야 합니다.</p>
+  </div>
+</section>
+
+<footer>
+  <b>출처 및 참고자료</b>
+  <ol>
+    <li><a href="https://v.daum.net/v/20251030112615174" target="_blank">오산시, 도로망 확충 도시 균형발전 속도 높인다</a> — 오산 구도심 지형 제약·도로망 사업 현황</li>
+    <li><a href="https://www.kyeonggi.com/article/20260422580329" target="_blank">오산IC 병목현상 개선 '기대감'…9월까지 하이패스 차로 증설</a> — 경기일보</li>
+    <li><a href="https://www.osanilbo.com/42227" target="_blank">오산시, 세교3지구 광역교통개선대책 기본구상 용역 착수</a> — 오산일보</li>
+    <li><a href="https://www.metroseoul.co.kr/article/20251219500251" target="_blank">오산시, 2026년도 예산 8884억원 확정</a> — 메트로신문</li>
+    <li><a href="https://superkts.com/population/data/Gyeonggi-do/Osan-si" target="_blank">경기도 오산시 인구수 (2025년 8월)</a></li>
+    <li><a href="https://m.khan.co.kr/local/Busan/article/202108251049001" target="_blank">사망사고 잦은 부산 가락대로 가변차로 10월부터 폐지</a> — 경향신문</li>
+    <li><a href="https://www.newsis.com/view/NISX20210825_0001559102" target="_blank">'가변차로 구간 잦은 충돌사고'…부산시 가변차로 폐쇄 검토</a> — 뉴시스</li>
+    <li><a href="https://www.khan.co.kr/article/202606221139001/" target="_blank">마지막 남은 서울 가변차로, 45년 만에 폐지</a> — 경향신문</li>
+    <li><a href="https://mediahub.seoul.go.kr/archives/2015846" target="_blank">서울의 마지막 가변차로, '소공로'에서 사라진다</a> — 서울시 내 손안에 서울</li>
+    <li><a href="https://news.seoul.go.kr/traffic/archives/580" target="_blank">가변차로 현황</a> — 서울특별시 교통</li>
+    <li><a href="https://casenote.kr/%EB%B2%95%EB%A0%B9/%EB%8F%84%EB%A1%9C%EA%B5%90%ED%86%B5%EB%B2%95/%EC%A0%9C14%EC%A1%B0" target="_blank">도로교통법 제14조(차로의 설치 등)</a></li>
+    <li><a href="https://www.newsis.com/view/NISX20260317_0003551041" target="_blank">화재 현장 '7분 내 도착률' 69.4% 목표…"골든타임 확보"</a> — 뉴시스 / 소방청</li>
+    <li><a href="https://gits.gg.go.kr/web/center/webCenterEVPS.do" target="_blank">광역 긴급차량 우선신호시스템</a> — 경기도교통정보센터</li>
+    <li><a href="https://www.ajunews.com/view/20260406094103620" target="_blank">경기도, 긴급차량 우선신호 인천까지 확대…수도권 골든타임 잇는다</a> — 아주경제</li>
+    <li><a href="https://www.getnews.co.kr/news/articleView.html?idxno=876775" target="_blank">울진군, 396억 투입해 지방도 917호선·군도 20호선 4차로 확장</a> — 도로 확장 단가 참고</li>
+    <li><a href="https://www.lindsay.com/apac/en/infrastructure/brands/road-zipper/" target="_blank">Road Zipper System</a> — Lindsay Infrastructure (이동식 방호벽)</li>
+    <li><a href="https://en.wikipedia.org/wiki/Barrier_transfer_machine" target="_blank">Barrier transfer machine</a> — Wikipedia (장비 단가 참고)</li>
+  </ol>
+  <p style="margin-top:16px;font-size:12.5px;color:#8b98a6">
+    ※ 본 문서의 사업비, 임계값(65:35, 400m, 30초 등)은 <b>제안자가 설정한 설계 가정</b>이며 공식 기준이 아닙니다. 실제 적용 시 교통영향평가 및 실시설계를 통해 검증·확정되어야 합니다.<br>
+    ※ 오산시 구간별 실측 교통량은 본 제안 작성 시점에 공개 자료로 확보하지 못했습니다. PHASE 1 조사가 필요한 이유입니다.
+  </p>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var slider=document.getElementById('slider');
+  var clock=document.getElementById('clock');
+  var tag=document.getElementById('modeTag');
+  var desc=document.getElementById('modeDesc');
+  var cap=document.getElementById('capnote');
+  var L1=document.getElementById('L1'),L2=document.getElementById('L2'),
+      L3=document.getElementById('L3'),L4=document.getElementById('L4'),L5=document.getElementById('L5');
+  var L3lab=document.getElementById('L3lab'),L3dir=document.getElementById('L3dir');
+
+  function setLane(el,cls,txt,dir){
+    el.className='lane '+cls;
+    if(txt!==undefined) el.children[0].textContent=txt;
+    if(dir!==undefined) el.children[1].textContent=dir;
+  }
+
+  function render(h){
+    clock.textContent=(h<10?'0':'')+h+':00';
+    // 하행/상행 고정 차로는 항상 동일
+    setLane(L1,'down','1차로','↓ 남행');
+    setLane(L2,'down','2차로','↓ 남행');
+    setLane(L4,'up','4차로','↑ 북행');
+    setLane(L5,'up','5차로','↑ 북행');
+
+    if(h>=7 && h<9){                       // MODE A
+      setLane(L3,'neutral','중립차로 (NML) · 가동','↑ 북행 배정');
+      tag.textContent='MODE A · 북행 3차로'; tag.style.background='#1e6fd9';
+      desc.textContent='북행 첨두 — 중립차로를 북행(서울·수원 방면)에 배정';
+      cap.innerHTML='북행 2 → <b>3차로</b>. 해당 방향 차로 기준 용량 <b>+50%</b> · 남행은 2차로 유지';
+    } else if(h>=18 && h<20){              // MODE B
+      setLane(L3,'neutral','중립차로 (NML) · 가동','↓ 남행 배정');
+      tag.textContent='MODE B · 남행 3차로'; tag.style.background='#0e9e6e';
+      desc.textContent='남행 첨두 — 중립차로를 남행(퇴근 방면)에 배정';
+      cap.innerHTML='남행 2 → <b>3차로</b>. 해당 방향 차로 기준 용량 <b>+50%</b> · 북행은 2차로 유지';
+    } else if((h>=6&&h<7)||(h>=9&&h<10)||(h>=17&&h<18)||(h>=20&&h<21)){ // 전환 전후
+      setLane(L3,'closed','중립차로 · 전환 대기 (T−10분 예고 구간)','× 진입 금지');
+      tag.textContent='TRANSITION · 전환 프로토콜'; tag.style.background='#e8892b';
+      desc.textContent='전환 전후 완충 시간 — LED 황색 예고, 잔류차량 배출 확인 중';
+      cap.innerHTML='<b>잔류 차량 0</b>이 연속 30초 확인될 때까지 방향 재지정 보류 (인터록)';
+    } else {                                // MODE N
+      setLane(L3,'emg','중립차로 · 폐쇄 (완충지대)','긴급차량 전용');
+      tag.textContent='MODE N · 완충 + 긴급'; tag.style.background='#d64545';
+      desc.textContent='비첨두 — 물리적 폐쇄. 정면충돌 접촉면 제거 + 긴급차량 전용통로';
+      cap.innerHTML='양방향 각 2차로 운영. 중앙 1차로는 <b>완충지대 겸 소방·구급 전용통로</b>';
+    }
+  }
+
+  slider.addEventListener('input',function(){render(parseInt(slider.value,10));});
+  render(8);
+})();
+</script>
+</body>
+</html>
